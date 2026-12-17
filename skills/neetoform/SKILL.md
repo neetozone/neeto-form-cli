@@ -180,7 +180,7 @@ question order. A question the person skipped has no entry, so to build columns,
 
 | Command | Purpose |
 |---|---|
-| `forms submissions list <form-id> [--status completed\|incomplete\|all] [--search T] ...` | `--status` defaults to `completed` on the server; `--search` matches answer text. |
+| `forms submissions list <form-id> [--status completed\|incomplete\|partial\|all] [--search T] ...` | `--status` defaults to `completed` on the server. `partial` returns only answers saved before the respondent submitted. `all` includes completed and incomplete submissions. `--search` matches answer text. |
 | `forms submissions show <form-id> <submission-id>` | One submission. |
 | `forms submissions delete <form-id> <submission-id>` / `bulk-delete <form-id> --ids a,b` | Move to the trash (restorable in the app). |
 | `forms submissions send-responses <form-id> --ids a,b --email-question-id <q> --subject S --body <html> [--cc-emails] [--bcc-emails]` | Emails respondents a copy of their answers. Confirm content and recipients first. |
@@ -201,8 +201,9 @@ question order. A question the person skipped has no entry, so to build columns,
 | `forms transfer <form-id>... --to <subdomain>` | Move forms to another workspace. Needs a CLI login (not an API key) and admin rights in the destination. |
 | `forms insights <form-id> [--start-date D --end-date D] [--time-zone Z]` | Form insights (visits, starts, completions) for a date range. Pass both dates or neither. |
 
-Bulk commands are all or nothing: an unknown or forbidden id changes nothing. Question, logic and
-settings edits change the draft; run `forms publish` for respondents to see them.
+Bulk commands are all or nothing: an unknown or forbidden id changes nothing. Run `forms publish`
+to make draft changes to questions, logic and settings visible to respondents.
+Changes to partial submission collection take effect immediately.
 
 #### Questions
 
@@ -233,6 +234,7 @@ settings edits change the draft; run `forms publish` for respondents to see them
 | `thank-you-pages list\|show\|create\|update\|delete` | `--kind custom_message\|redirect_to_url`, `--message`, `--redirect-url`, `--primary` and more. The primary page cannot be deleted. |
 | `email-notifications show\|update <form-id> <admin\|respondent>` | `--enabled`, `--subject`, `--message`, `--to/--cc/--bcc a,b`, `--reply-to-question-id` (admin), `--reply-to` and `--send-to-question-id` (respondent). |
 | `unique-submission show\|update --method no_track\|cookie_track\|ip_track\|record_track [--question-id]` | Duplicate prevention. |
+| `partial-submissions show\|enable\|disable` | Check or change whether the form saves answers before submission. Requires form access and **Manage partial submissions**. Disabling collection keeps saved partials under the existing retention policy. |
 | `availability show\|update [--method enable\|disable\|based_on_submission_count\|based_on_time\|based_on_limit_and_time] [--deadline] [--limit] [--closed-message]` | Open, close, deadline, limit. |
 | `access-control show\|update --auth no\|basic\|email\|session\|invited [--password] [--allowed-keywords a,b]` | Gate the form. The password is never returned. |
 | `access-control-invitations list\|create\|delete --emails a,b` | Invitee list for `--auth invited`. No email is sent. |
@@ -242,6 +244,15 @@ settings edits change the draft; run `forms publish` for respondents to see them
 | `message-templates list [--type email\|sms] [--status active\|inactive]`, `show\|delete <id>`, `create --name --type --body [--subject] [--status]`, `update <id>` | Email and SMS templates. |
 | `theme update --theme-id <id>` | Apply a theme. |
 | `webhooks list\|create --endpoint URL [--events submit] [--secret S]` | Form webhooks. |
+
+Use the form ID from `neetoform forms list` to collect and read partial submissions.
+
+```bash
+neetoform forms partial-submissions enable <form-id>
+neetoform forms partial-submissions show <form-id>
+neetoform forms submissions list <form-id> --status partial
+neetoform forms partial-submissions disable <form-id>
+```
 
 #### Sharing
 
