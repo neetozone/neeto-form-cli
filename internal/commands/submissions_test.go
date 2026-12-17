@@ -46,20 +46,22 @@ func TestSubmissionsListRejectsInvalidOrder(t *testing.T) {
 }
 
 func TestSubmissionsListSendsStatusAndSearch(t *testing.T) {
-	got, _, err := runCLI(t, `{"submissions":[],"pagination":{}}`,
-		"forms", "submissions", "list", "form-1", "--status", "incomplete", "--search", "Oliver")
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := url.Values{"status": {"incomplete"}, "search": {"Oliver"}}
-	if got.query.Encode() != want.Encode() {
-		t.Errorf("query = %v, want %v", got.query, want)
+	for _, status := range []string{"incomplete", "partial"} {
+		got, _, err := runCLI(t, `{"submissions":[],"pagination":{}}`,
+			"forms", "submissions", "list", "form-1", "--status", status, "--search", "Oliver")
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := url.Values{"status": {status}, "search": {"Oliver"}}
+		if got.query.Encode() != want.Encode() {
+			t.Errorf("query = %v, want %v", got.query, want)
+		}
 	}
 }
 
 func TestSubmissionsListRejectsInvalidStatus(t *testing.T) {
 	got, _, err := runCLI(t, `{}`, "forms", "submissions", "list", "form-1", "--status", "done")
-	if err == nil || err.Error() != `Invalid --status "done". Valid values: completed, incomplete, all.` {
+	if err == nil || err.Error() != `Invalid --status "done". Valid values: completed, incomplete, partial, all.` {
 		t.Fatalf("error = %v", err)
 	}
 	if got.path != "" {
