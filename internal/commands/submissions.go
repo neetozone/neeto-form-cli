@@ -7,7 +7,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var validSubmissionStatuses = []string{"completed", "incomplete", "all"}
+var validSubmissionStatuses = []string{"completed", "incomplete", "partial", "all"}
 
 var validExportTypes = []string{"csv", "xlsx", "pdf"}
 
@@ -84,7 +84,7 @@ func init() {
 	submissionsListCmd.Flags().String("submitted-before", "", "Only submissions before this ISO 8601 date (YYYY-MM-DD) or date-time")
 	submissionsListCmd.Flags().String("order", "", "Sort by submission time: asc (oldest first, default) or desc")
 
-	submissionsListCmd.Flags().String("status", "", "Which submissions to list: completed (default), incomplete or all")
+	submissionsListCmd.Flags().String("status", "", "Which submissions to list: completed (default), incomplete, partial or all (completed and incomplete)")
 	submissionsListCmd.Flags().String("search", "", "Only submissions whose answers match this text")
 
 	submissionsBulkDeleteCmd.Flags().String("ids", "", "Comma-separated submission IDs to move to the trash")
