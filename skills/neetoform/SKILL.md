@@ -171,7 +171,7 @@ A form record carries `id`, `title`, `state`, `is_published`, `is_archived`, `is
 `forms show` adds `questions`; each has `id`, `label`, `kind`, `slug`, `position`, `is_required`
 and `is_hidden`.
 
-A submission carries `id`, `created_at`, `field_values`, `user_agent` and `responses`. Each
+A submission carries `id`, `created_at`, `is_completed`, `is_partial`, `field_values`, `user_agent` and `responses`. Each
 entry in `responses` has `label`, `position`, `kind`, `slug` and `value`, in the form's current
 question order. A question the person skipped has no entry, so to build columns, key answers by
 `slug` and take the column list from `forms show`.
@@ -180,11 +180,11 @@ question order. A question the person skipped has no entry, so to build columns,
 
 | Command | Purpose |
 |---|---|
-| `forms submissions list <form-id> [--status completed\|incomplete\|partial\|all] [--search T] ...` | `--status` defaults to `completed` on the server. `partial` returns only answers saved before the respondent submitted. `all` includes completed and incomplete submissions. `--search` matches answer text. |
+| `forms submissions list <form-id> [--status completed\|incomplete\|partial\|all] [--search T] ...` | `--status` defaults to `completed` on the server. `partial` returns only answers saved before the respondent submitted. `all` includes completed and incomplete submissions. `--search` matches answer text and the name of the browser, device or operating system. With `all`, read `is_completed` on each row to tell them apart. |
 | `forms submissions show <form-id> <submission-id>` | One submission. |
 | `forms submissions delete <form-id> <submission-id>` / `bulk-delete <form-id> --ids a,b` | Move to the trash (restorable in the app). |
 | `forms submissions send-responses <form-id> --ids a,b --email-question-id <q> --subject S --body <html> [--cc-emails] [--bcc-emails]` | Emails respondents a copy of their answers. Confirm content and recipients first. |
-| `forms submissions export <form-id> --type csv\|xlsx\|pdf [--ids a,b] [--recipient-email E] [--include-hidden-fields] [--include-meta-data] [--include-question-descriptions]` | Emails a download link to a team member; never returns the file. With an API key `--recipient-email` is required. |
+| `forms submissions export <form-id> --type csv\|xlsx\|pdf [--ids a,b] [--recipient-email E] [--include-hidden-fields] [--include-meta-data] [--include-question-descriptions]` | Emails a download link to a team member; never returns the file. The recipient needs permission to download the submissions of the form. With an API key `--recipient-email` is required. |
 
 
 #### Form lifecycle
@@ -198,7 +198,7 @@ question order. A question the person skipped has no entry, so to build columns,
 | `forms archive\|unarchive\|enable\|disable\|favorite\|unfavorite <form-id>...` | Bulk state change, one or more ids. `enable`/`disable` replace any deadline or limit. |
 | `forms delete <form-id>` / `forms bulk-delete <form-id>...` | Move forms to the trash. |
 | `forms counts` | Form counts by status. |
-| `forms transfer <form-id>... --to <subdomain>` | Move forms to another workspace. Needs a CLI login (not an API key) and admin rights in the destination. |
+| `forms transfer <form-id>... --to <subdomain>` | Move forms to another workspace. Needs a CLI login (not an API key) and admin rights in the destination. The old public links stop working, and webhooks and integrations are removed for good. |
 | `forms insights <form-id> [--start-date D --end-date D] [--time-zone Z]` | Form insights (visits, starts, completions) for a date range. Pass both dates or neither. |
 
 Bulk commands are all or nothing: an unknown or forbidden id changes nothing. Run `forms publish`
@@ -235,7 +235,7 @@ Changes to partial submission collection take effect immediately.
 | `email-notifications show\|update <form-id> <admin\|respondent>` | `--enabled`, `--subject`, `--message`, `--to/--cc/--bcc a,b`, `--reply-to-question-id` (admin), `--reply-to` and `--send-to-question-id` (respondent). |
 | `unique-submission show\|update --method no_track\|cookie_track\|ip_track\|record_track [--question-id]` | Duplicate prevention. |
 | `partial-submissions show\|enable\|disable` | Check or change whether the form saves answers before submission. Requires form access and **Manage partial submissions**. Disabling collection keeps saved partials under the existing retention policy. |
-| `availability show\|update [--method enable\|disable\|based_on_submission_count\|based_on_time\|based_on_limit_and_time] [--deadline] [--limit] [--closed-message]` | Open, close, deadline, limit. |
+| `availability show\|update [--method enable\|disable\|based_on_submission_count\|based_on_time\|based_on_limit_and_time] [--deadline] [--limit] [--closed-message]` | Open, close, deadline, limit. `--deadline` must be in the future and needs `based_on_time` or `based_on_limit_and_time`; `--limit` needs `based_on_submission_count` or `based_on_limit_and_time`. |
 | `access-control show\|update --auth no\|basic\|email\|session\|invited [--password] [--allowed-keywords a,b]` | Gate the form. The password is never returned. |
 | `access-control-invitations list\|create\|delete --emails a,b` | Invitee list for `--auth invited`. No email is sent. |
 | `discount-codes list\|update [--ids a,b]` | Which workspace codes the form accepts. `update` replaces the list and requires `--ids`; `--ids=` clears it. |
@@ -260,14 +260,14 @@ neetoform forms partial-submissions disable <form-id>
 |---|---|
 | `forms share show <form-id> [--embed inline\|floating-popup\|element-popup\|iframe]` | Public link, custom domain links and embed codes; `--embed` prints one snippet. Links work only on a published form. |
 | `forms public-link update <form-id> [--public-link-id <slug>]` | New public link; the old URL stops working at once, so read `share show` first. |
-| `forms prefilled-links create <form-id> --answer <question-id>=<value>... [--answers-json '<array>'] [--discount-code C]` | Build a prefilled URL. Nothing is saved. Option labels must match exactly. |
-| `forms email-invitations create <form-id> --emails a,b [--subject] [--body] [--button-text] [--reply-to] [--from] [--send-at <iso>]` | Emails real people. Confirm recipients and never retry a success. |
+| `forms prefilled-links create <form-id> --answer <question-id>=<value>... [--answers-json '<array>'] [--discount-code C]` | Build a prefilled URL. Nothing is saved. Labels must match the published form exactly: an answer the form cannot use is refused. |
+| `forms email-invitations create <form-id> --emails a,b [--subject] [--body] [--button-text] [--reply-to] [--from] [--send-at <iso>]` | Emails real people. Confirm recipients and never retry a success. `--send-at` without an offset is read as UTC. |
 
 ### Workspace resources
 
 | Command | Purpose |
 |---|---|
-| `discount-codes list\|show\|delete`, `create --code C --value V [--kind percentage\|fixed] [--currency] [--expires-at] [--redeems-limit N] [--form-ids a,b]`, `update <id> [same flags]` | Workspace discount codes. On update, `--form-ids` replaces the list and leaving it out keeps it. |
+| `discount-codes list\|show\|delete`, `create --code C --value V [--kind percentage\|fixed] [--currency] [--expires-at] [--redeems-limit N] [--form-ids a,b]`, `update <id> [same flags]` | Workspace discount codes. On update, `--form-ids` replaces the list and leaving it out keeps it. A code works until the end of its expiry day in UTC; `--expires-at ""` removes the expiry. |
 | `discount-codes forms list` | Forms a code can apply to, with their currency; a fixed code works only on forms in its currency. |
 | `discount-codes redemptions list <id>` / `discount-codes report <id> [--start-date] [--end-date]` | Individual redemptions, or totals. |
 | `templates list [--search] [--category]`, `templates show <id-or-slug>` | Form templates. |
@@ -288,7 +288,7 @@ neetoform forms partial-submissions disable <form-id>
 |---|---|
 | `team-members list [--email <email>] [--sort <field>] [--order asc\|desc] [--page N] [--page-size N]` | List active members. `--email` matches one exact address. `--sort` takes `created_at`, `updated_at`, `email`, `first_name` or `last_name`; `--order` alone sorts by `created_at`. |
 | `team-members show <id>` | One member by UUID. |
-| `team-members create --emails <a,b> --role <name> [--invited-by <admin-email>] [--send-invitation-email=false]` | Invite people. Both `--emails` and `--role` are required. |
+| `team-members create --emails <a,b> [--role <name>] [--invited-by <admin-email>] [--send-invitation-email=false]` | Invite people. Without `--role`, active members keep their role and everyone else gets `Standard`. |
 | `team-members update <id> [--email] [--first-name] [--last-name] [--time-zone] [--role]` | Change only the flags passed. |
 | `team-members delete <id>` | Deactivate a member. |
 | `deactivated-team-members list [--page N] [--page-size N]` | Deactivated members. |
@@ -299,9 +299,10 @@ A member record carries `id`, `email`, `first_name`, `last_name`, `time_zone`,
 
 `--role` must match a role in the workspace exactly, including case; `Admin` and
 `Standard` always exist. `create` is all-or-nothing, so a rejected address or
-role leaves the workspace unchanged and the call is safe to retry once fixed. An
-address that already belongs to the workspace is reactivated and its role
-overwritten. `delete` is refused when it would remove the workspace's last admin.
+role leaves the workspace unchanged and the call is safe to retry once fixed. A
+deactivated member is reactivated. `--role` replaces the role of a member who is
+already active; leave it out to keep that role. `delete` is refused when it would
+remove the workspace's last admin.
 
 Every command runs with the signed-in user's permissions, so a 403 means the
 user's organization role does not allow the operation rather than a bad
