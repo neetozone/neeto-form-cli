@@ -260,7 +260,7 @@ neetoform forms partial-submissions disable <form-id>
 |---|---|
 | `forms share show <form-id> [--embed inline\|floating-popup\|element-popup\|iframe]` | Public link, custom domain links and embed codes; `--embed` prints one snippet. Links work only on a published form. |
 | `forms public-link update <form-id> [--public-link-id <slug>]` | New public link; the old URL stops working at once, so read `share show` first. |
-| `forms prefilled-links create <form-id> --answer <question-id>=<value>... [--answers-json '<array>'] [--discount-code C]` | Build a prefilled URL. Nothing is saved. Option labels must match exactly. |
+| `forms prefilled-links create <form-id> --answer <question-id>=<value>... [--answers-json '<array>'] [--discount-code C]` | Build a prefilled URL. Nothing is saved. Labels must match the published form exactly: an answer the form cannot use is refused. |
 | `forms email-invitations create <form-id> --emails a,b [--subject] [--body] [--button-text] [--reply-to] [--from] [--send-at <iso>]` | Emails real people. Confirm recipients and never retry a success. |
 
 ### Workspace resources
