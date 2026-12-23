@@ -144,7 +144,7 @@ func init() {
 	emailInvitationsCreateCmd.Flags().String("button-text", "", "Text of the button that opens the form")
 	emailInvitationsCreateCmd.Flags().String("reply-to", "", "Reply-to email address")
 	emailInvitationsCreateCmd.Flags().String("from", "", "Sender email address")
-	emailInvitationsCreateCmd.Flags().String("send-at", "", "Send at this ISO 8601 date-time, e.g. 2026-11-01T10:00:00Z. Omit to send now")
+	emailInvitationsCreateCmd.Flags().String("send-at", "", "Send at this ISO 8601 date-time, e.g. 2026-11-01T10:00:00Z, read as UTC without an offset. Omit to send now")
 	markFlagsRequired(emailInvitationsCreateCmd, "emails")
 	emailInvitationsCmd.AddCommand(emailInvitationsCreateCmd)
 

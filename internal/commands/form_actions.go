@@ -86,7 +86,9 @@ func newFormActionCmd(verb, short, method string, segment string) *cobra.Command
 var formsTransferCmd = &cobra.Command{
 	Use:   "transfer <form-id>...",
 	Short: "Transfer forms to another workspace",
-	Args:  cobra.MinimumNArgs(1),
+	Long: "Transfer forms, with their submissions, to another workspace. The forms get new public links and the old links stop working. " +
+		"Their webhooks and integrations are removed for good.",
+	Args: cobra.MinimumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		body := flagValues(cmd, "to=destination_workspace")
 		body["ids"] = args
