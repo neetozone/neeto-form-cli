@@ -288,7 +288,7 @@ neetoform forms partial-submissions disable <form-id>
 |---|---|
 | `team-members list [--email <email>] [--sort <field>] [--order asc\|desc] [--page N] [--page-size N]` | List active members. `--email` matches one exact address. `--sort` takes `created_at`, `updated_at`, `email`, `first_name` or `last_name`; `--order` alone sorts by `created_at`. |
 | `team-members show <id>` | One member by UUID. |
-| `team-members create --emails <a,b> --role <name> [--invited-by <admin-email>] [--send-invitation-email=false]` | Invite people. Both `--emails` and `--role` are required. |
+| `team-members create --emails <a,b> [--role <name>] [--invited-by <admin-email>] [--send-invitation-email=false]` | Invite people. Without `--role`, active members keep their role and everyone else gets `Standard`. |
 | `team-members update <id> [--email] [--first-name] [--last-name] [--time-zone] [--role]` | Change only the flags passed. |
 | `team-members delete <id>` | Deactivate a member. |
 | `deactivated-team-members list [--page N] [--page-size N]` | Deactivated members. |
@@ -299,9 +299,10 @@ A member record carries `id`, `email`, `first_name`, `last_name`, `time_zone`,
 
 `--role` must match a role in the workspace exactly, including case; `Admin` and
 `Standard` always exist. `create` is all-or-nothing, so a rejected address or
-role leaves the workspace unchanged and the call is safe to retry once fixed. An
-address that already belongs to the workspace is reactivated and its role
-overwritten. `delete` is refused when it would remove the workspace's last admin.
+role leaves the workspace unchanged and the call is safe to retry once fixed. A
+deactivated member is reactivated. `--role` replaces the role of a member who is
+already active; leave it out to keep that role. `delete` is refused when it would
+remove the workspace's last admin.
 
 Every command runs with the signed-in user's permissions, so a 403 means the
 user's organization role does not allow the operation rather than a bad
