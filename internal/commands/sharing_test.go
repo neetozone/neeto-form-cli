@@ -90,7 +90,7 @@ func TestPrefilledLinksCreateSendsAnswersAndDiscountCode(t *testing.T) {
 	if !reflect.DeepEqual(got.body["answers"], want) {
 		t.Errorf("answers = %v", got.body["answers"])
 	}
-	if got.body["discount_code"] != "SAVE10" {
+	if got.body["discount_code"] != "SAVE10" || got.body["strict_labels"] != true {
 		t.Errorf("body = %v", got.body)
 	}
 }

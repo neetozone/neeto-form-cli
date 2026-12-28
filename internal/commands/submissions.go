@@ -85,7 +85,7 @@ func init() {
 	submissionsListCmd.Flags().String("order", "", "Sort by submission time: asc (oldest first, default) or desc")
 
 	submissionsListCmd.Flags().String("status", "", "Which submissions to list: completed (default), incomplete, partial or all (completed and incomplete)")
-	submissionsListCmd.Flags().String("search", "", "Only submissions whose answers match this text")
+	submissionsListCmd.Flags().String("search", "", "Only submissions with this text in an answer, or in the name of the respondent's browser, device or operating system")
 
 	submissionsBulkDeleteCmd.Flags().String("ids", "", "Comma-separated submission IDs to move to the trash")
 	markFlagsRequired(submissionsBulkDeleteCmd, "ids")
@@ -100,7 +100,7 @@ func init() {
 
 	submissionsExportCmd.Flags().String("type", "", "Export format: csv, xlsx or pdf")
 	submissionsExportCmd.Flags().String("ids", "", "Comma-separated submission IDs to export (default: all completed submissions)")
-	submissionsExportCmd.Flags().String("recipient-email", "", "Team member email that receives the download link (default: you)")
+	submissionsExportCmd.Flags().String("recipient-email", "", "Team member email that receives the download link (default: you). They need permission to download the submissions of the form")
 	submissionsExportCmd.Flags().Bool("include-hidden-fields", false, "Include hidden fields")
 	submissionsExportCmd.Flags().Bool("include-meta-data", false, "Include submission meta data")
 	submissionsExportCmd.Flags().Bool("include-question-descriptions", false, "Include question descriptions")

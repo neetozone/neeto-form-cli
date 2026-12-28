@@ -29,7 +29,7 @@ func newDiscountCodeSaveCmd(use, short string, nargs int, method string, render 
 	save.Flags().String("value", "", "Discount value; a percentage up to 100 or a fixed amount")
 	save.Flags().String("kind", "", "Discount kind: percentage (default) or fixed")
 	save.Flags().String("currency", "", "Currency of a fixed discount, e.g. usd")
-	save.Flags().String("expires-at", "", "Expiry date in ISO 8601, e.g. 2026-12-31")
+	save.Flags().String("expires-at", "", "Expiry date in ISO 8601, e.g. 2026-12-31. The code works until the end of that day in UTC; pass an empty value to remove the expiry")
 	save.Flags().Int("redeems-limit", 0, "Maximum number of redemptions, 1 to 100000")
 	save.Flags().String("form-ids", "", "Comma-separated form IDs to enable the code on; on update, replaces the current forms")
 	return save

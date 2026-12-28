@@ -72,3 +72,13 @@ func TestTeamMembersCreateOmitsInvitedByByDefault(t *testing.T) {
 		t.Errorf("invited_by sent without the flag: %v", got.body)
 	}
 }
+
+func TestTeamMembersCreateOmitsTheRoleWhenNotGiven(t *testing.T) {
+	got, _, err := runCLI(t, `{}`, "team-members", "create", "--emails", "sam.smith@example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, present := got.body["organization_role"]; present || got.method != "POST" {
+		t.Errorf("request = %s %v", got.method, got.body)
+	}
+}

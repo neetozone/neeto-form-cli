@@ -92,8 +92,10 @@ var teamMembersCreateCmd = &cobra.Command{
 
 		body := map[string]interface{}{
 			"emails":                emails,
-			"organization_role":     role,
 			"send_invitation_email": sendEmail,
+		}
+		if role != "" {
+			body["organization_role"] = role
 		}
 
 		if invitedBy, _ := cmd.Flags().GetString("invited-by"); invitedBy != "" {
@@ -173,11 +175,10 @@ func init() {
 	teamMembersListCmd.Flags().String("order", "", "Sort direction: asc (default) or desc")
 
 	teamMembersCreateCmd.Flags().String("emails", "", "Comma-separated email addresses to invite")
-	teamMembersCreateCmd.Flags().String("role", "", "Organization role name for the invited members; e.g. Admin, Standard, Editor, Reviewer (case-sensitive, must match a role in your workspace)")
+	teamMembersCreateCmd.Flags().String("role", "", "Organization role name for the invited members; e.g. Admin, Standard, Editor, Reviewer (case-sensitive, must match a role in your workspace). Without it, active members keep their role and everyone else gets Standard")
 	teamMembersCreateCmd.Flags().Bool("send-invitation-email", true, "Send invitation email")
 	teamMembersCreateCmd.Flags().String("invited-by", "", "Email of an admin to send the invitation as")
 	_ = teamMembersCreateCmd.MarkFlagRequired("emails")
-	_ = teamMembersCreateCmd.MarkFlagRequired("role")
 
 	teamMembersUpdateCmd.Flags().String("email", "", "New email address")
 	teamMembersUpdateCmd.Flags().String("first-name", "", "First name")

@@ -89,8 +89,8 @@ func init() {
 			},
 			configure: func(update *cobra.Command) {
 				update.Flags().String("method", "", "enable, disable, based_on_submission_count, based_on_time or based_on_limit_and_time")
-				update.Flags().String("deadline", "", "Stop accepting submissions at this ISO 8601 date-time, e.g. 2030-01-01T00:00:00Z")
-				update.Flags().Int("limit", 0, "Stop accepting submissions after this many (1 to 1000000)")
+				update.Flags().String("deadline", "", "Stop accepting submissions at this future ISO 8601 date-time, e.g. 2030-01-01T00:00:00Z. Works only with the based_on_time and based_on_limit_and_time methods")
+				update.Flags().Int("limit", 0, "Stop accepting submissions after this many (1 to 1000000). Works only with the based_on_submission_count and based_on_limit_and_time methods")
 				update.Flags().String("closed-message", "", "Message shown when the form is closed")
 			},
 		},

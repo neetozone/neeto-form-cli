@@ -96,6 +96,7 @@ var prefilledLinksCreateCmd = &cobra.Command{
 
 		body := flagValues(cmd, "discount-code")
 		body["answers"] = answers
+		body["strict_labels"] = true
 
 		return sendAndPrint(cmd, http.MethodPost, formPath(args[0], "prefilled_link"), body, printActionResult)
 	},
@@ -132,7 +133,7 @@ func init() {
 	publicLinkUpdateCmd.Flags().String("public-link-id", "", "New public link id (letters, numbers, - and _). Omit for a random one. The old link stops working at once")
 	publicLinkCmd.AddCommand(publicLinkUpdateCmd)
 
-	prefilledLinksCreateCmd.Flags().StringArray("answer", nil, "Answer as <question-id>=<value>; repeat for more answers")
+	prefilledLinksCreateCmd.Flags().StringArray("answer", nil, "Answer as <question-id>=<value>; repeat for more answers. An answer the form cannot use, such as an unknown option label, is refused")
 	prefilledLinksCreateCmd.Flags().String("answers-json", "", `JSON array of answers for compound values, e.g. '[{"question_id":"<id>","value":{"country":"US","number":"2025550123"}}]'`)
 	prefilledLinksCreateCmd.Flags().String("discount-code", "", "Discount code to add to the link")
 	prefilledLinksCmd.AddCommand(prefilledLinksCreateCmd)
@@ -143,7 +144,7 @@ func init() {
 	emailInvitationsCreateCmd.Flags().String("button-text", "", "Text of the button that opens the form")
 	emailInvitationsCreateCmd.Flags().String("reply-to", "", "Reply-to email address")
 	emailInvitationsCreateCmd.Flags().String("from", "", "Sender email address")
-	emailInvitationsCreateCmd.Flags().String("send-at", "", "Send at this ISO 8601 date-time, e.g. 2026-11-01T10:00:00Z. Omit to send now")
+	emailInvitationsCreateCmd.Flags().String("send-at", "", "Send at this ISO 8601 date-time, e.g. 2026-11-01T10:00:00Z, read as UTC without an offset. Omit to send now")
 	markFlagsRequired(emailInvitationsCreateCmd, "emails")
 	emailInvitationsCmd.AddCommand(emailInvitationsCreateCmd)
 
