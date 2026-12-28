@@ -1,5 +1,7 @@
 version: 2
 
+project_name: neeto-form-cli
+
 builds:
   - main: ./cmd/neetoform/
     binary: neetoform
@@ -36,8 +38,8 @@ brews:
     repository:
       owner: neetozone
       name: homebrew-tap
-      token: "{{ .Env.TAP_GITHUB_TOKEN }}"
-    commit_msg_template: "Brew formula update for {{ .ProjectName }} version {{ .Tag }}"
+    # release.sh pushes the formula, since GoReleaser does not retry when another release pushes first.
+    skip_upload: true
     url_template: "https://downloads.neeto.com/cli/NeetoForm/v{{ .Version }}/{{ .ArtifactName }}"
     homepage: "https://neetoform.com"
     description: "NeetoForm CLI — manage forms and submissions from the terminal"
